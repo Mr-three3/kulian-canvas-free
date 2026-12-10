@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>酷联画布免费版</title>
+<script>try{var t=localStorage.getItem('canvas.theme');document.documentElement.dataset.theme=(t==='light')?'light':'dark';
+var f=parseFloat(localStorage.getItem('canvas.fs'));if(f>=1&&f<=2)document.documentElement.style.setProperty('--fs',f);
+else{var m={s:1,m:1.15,l:1.3,xl:1.5,xxl:1.8}[localStorage.getItem('canvas.fs')];if(m)document.documentElement.style.setProperty('--fs',m)}}catch(e){}</script>
+<link rel="stylesheet" href="/app.css?v=rc20261210a">
+<link rel="stylesheet" href="/free.css?v=free20261211a">
+<!-- 应用图标：不写这两行，--app 窗口的标题栏和任务栏会退回浏览器默认的「地球经纬网」 -->
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/logo.svg">
+<meta name="theme-color" content="#0B0B0B">
+</head>
+<body class="kl-free">
+
+<div id="canvas"><div id="world"></div></div>
+
+<!-- 画布这张纸的边：左上角圆角，把顶栏和左栏接成一条弧（纯装饰，不拦事件） -->
+<div id="stageEdge" aria-hidden="true"></div>
+<div id="marquee"></div>
+<div id="drop">松手即可添加图片 / 视频 / 音频</div>
+
+<!-- ============ 顶栏：左＝画板与视图，右＝操作 ============ -->
+<div class="topbar ui">
+  <div class="tb-l">
+    <div class="boardpick" id="boardPick">
+      <button id="btnBoard" class="bcur" data-tip="画板" data-desc="切换、新建、导出、导入画板">
+        <span id="boardName">我的画板</span>
+        <span class="bcaret"></span>
+      </button>
+      <div class="bmenu" id="boardMenu">
+        <div class="bmtop">画板<span class="bmsub">一块画板一个文件，互不影响</span></div>
+        <div class="blist" id="boardList"></div>
+        <div class="bfoot">
+          <button id="btnNewBoard">＋ 新建画板</button>
+          <button id="btnBoardHist" title="查看这块画板的旧版本，一键恢复">历史</button>
+          <button id="btnImport" title="从备份 zip 恢复成一块新画板，不动现有画板">导入</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="tabs" id="viewTabs">
+      <button class="on" data-v="canvas">画布</button>
+      <button data-v="lib">素材</button>
+    </nav>
+  </div>
+
+  <div class="tb-r">
+    <div class="iconset">
+      <button id="btnUndo" data-tip="撤销" data-desc="往回退一步（Ctrl+Z）">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.6 5.4H11a4 4 0 0 1 0 8H8"/><path d="M10 2.8 7 5.6l3 2.8"/></svg>
+      </button>
+      <button id="btnRedo" data-tip="重做" data-desc="重做刚撤销的操作（Ctrl+Shift+Z）">
+        <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.4 5.4H9a4 4 0 0 0 0 8h3"/><path d="M10 2.8l3 2.8-3 2.8"/></svg>
+      </button>
+    </div>
+    <div class="picker">
+      <button id="btnView" class="chip" data-tip="视图" data-desc="网格、节点名称、连线动效的开关">
+        视图<span class="caret"></span>
+      </button>
+      <div class="vmenu" id="viewMenu">
+        <div class="vmhead">显示模式</div>
+        <button class="vrow" data-v="grid"><span class="vchk"></span><span class="vt">网格点</span><span class="vs">画布底纹</span></button>
+        <button class="vrow" data-v="labels"><span class="vchk"></span><span class="vt">节点名称</span><span class="vs">卡片下方文件名</span></button>
+        <button class="vrow" data-v="motion"><span class="vchk"></span><span class="vt">连线动效</span><span class="vs">关掉更省电</span></button>
+        <button class="vrow" data-v="mini"><span class="vchk"></span><span class="vt">小地图</span><span class="vs">左下角总览，点击定位</span></button>
+        <div class="vmsep"></div>
+        <button class="vrow plain" data-v="fx"><span class="vt">连线特效设置…</span><span class="vs">12 种效果</span></button>
+      </div>
+    </div>
+    <button id="btnExport" class="chip" data-tip="导出备份" data-desc="把这块画板和用到的素材打包成 zip">导出</button>
+    <button class="aw-entry" id="awEntry" data-tip="自动成片" data-desc="剧本到成片，一步托管">
+  <span class="aw-entry-scan" aria-hidden="true"></span>
+  <span class="aw-entry-ico" aria-hidden="true">
+    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.2 6.4 10 2.8l6.8 3.6L10 10 3.2 6.4Z"/><path d="M3.2 10.2 10 13.8l6.8-3.6"/><path d="M3.2 13.8 10 17.4l6.8-3.6"/>
+    </svg>
+  </span>
+  <span class="aw-entry-tx"><b>自动成片</b><i>剧本 → 成片</i></span>
+</button>
+    <button class="aw-entry rc-entry" id="rcEntry" data-tip="视频复刻" data-desc="拿一条参考视频，拆成镜头再生成同款">
+      <span class="aw-entry-ico" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M8 4.5v11M13 4.5v11M2.5 8h5M2.5 12h5"/>
+        </svg>
+      </span>
+      <span class="aw-entry-tx"><b>视频复刻</b><i>参考视频 → 同款</i></span>
+    </button>
+  </div>
+</div>
+
+<!-- ============ 左侧导航 ============ -->
+<nav class="rail ui" id="rail">
+  <button class="rlogo" id="btnBrand" data-tip="酷联画布" data-desc="点一下回到首页 · 本地无限画布">
+    <svg viewBox="0 0 256 256" width="24" height="24" aria-hidden="true">
+      <rect width="256" height="256" rx="54" fill="var(--logoBg,#16181d)"/>
+      <path d="M104 122 156 92M104 134 156 164" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".9"/>
+      <rect x="51" y="101" width="54" height="54" rx="10" fill="#fff"/>
+      <rect x="158" y="62" width="48" height="48" rx="9" fill="#fff" opacity=".86"/>
+      <rect x="156" y="144" width="52" height="52" rx="9" fill="var(--brand)"/>
+      <rect x="173" y="161" width="18" height="18" rx="3" fill="#fff"/>
+    </svg>
+  </button>
+
+  <div class="rgroup">
+    <!-- 选择 / 抓手 不再占位：默认就是选择态，按住空格临时变抓手（见 app.js applyHandCursor） -->
+    <button id="btnLib" class="rbtn" data-tip="素材库" data-desc="生成历史、我保存的、我上传的">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 6.2A1.6 1.6 0 0 1 4.6 4.6h2.7l1.6 1.8h5.5A1.6 1.6 0 0 1 16 8v6.4a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 14.4z"/></svg>
+    <span class="rlab">素材库</span></button>
+    <!-- 连接特效收进「设置 → 连线特效」，竖条不再重复开一个入口 -->
+    <span class="rline"></span>
+    <button id="btnGuide" class="rbtn" data-tip="使用手册" data-desc="画布怎么用、快捷键、常见问题">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="M8.2 8.1a1.85 1.85 0 1 1 2.5 1.72c-.5.2-.7.62-.7 1.12v.26"/><circle cx="10" cy="13.7" r=".6" fill="currentColor" stroke="none"/></svg>
+    <span class="rlab">手册</span></button>
+  </div>
+
+  <div class="rgroup">
+    <button id="btnTheme" class="rbtn" data-tip="深浅色" data-desc="在浅色和深色界面之间切换"><span class="rlab">主题</span></button>
+    <button id="btnSet" class="rbtn" data-tip="设置" data-desc="模型、界面字号、连线特效、使用手册">
+      <svg viewBox="0 0 16 16" width="17" height="17" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M6.48 3.18 L6.66 1.13 L9.34 1.13 L9.52 3.18 L10.33 3.52 L11.91 2.20 L13.80 4.09 L12.48 5.67 L12.82 6.48 L14.87 6.66 L14.87 9.34 L12.82 9.52 L12.48 10.33 L13.80 11.91 L11.91 13.80 L10.33 12.48 L9.52 12.82 L9.34 14.87 L6.66 14.87 L6.48 12.82 L5.67 12.48 L4.09 13.80 L2.20 11.91 L3.52 10.33 L3.18 9.52 L1.13 9.34 L1.13 6.66 L3.18 6.48 L3.52 5.67 L2.20 4.09 L4.09 2.20 L5.67 3.52 Z M10.65 8.00 A2.65 2.65 0 1 0 5.35 8.00 A2.65 2.65 0 1 0 10.65 8.00 Z"/></svg>
+    <span class="rlab">设置</span></button>
+    <button id="btnMe" class="avbtn" aria-label="我的：查看授权状态与头像">
+      <span class="av" id="avImg">酷</span>
+    </button>
+  </div>
+</nav>
+
+<!-- 头像悬停：授权剩余时间 -->
+<div class="licpop" id="licPop" aria-hidden="true">
+  <div class="lp-top">
+    <span class="lp-icon">酷</span>
+    <b class="lp-name">酷联画布</b>
+    <span class="lp-badge" id="lpBadge">—</span>
+  </div>
+  <div class="lp-main" id="lpMain">读取授权状态…</div>
+  <div class="lp-sub" id="lpSub"></div>
+  <button class="lp-hwid" id="lpHwid">复制机器码 · 续费找卖家</button>
+</div>
+
+<!-- ============ 右侧 Agent 悬浮球 ============
+     参考「黑绿科技星体」：一颗近黑的球，表面一层绿苔，正中一枚四角星。
+     交互：点一下 → 整颗球缩着淡出（面板弹出）；面板关掉 → 弹回来。
+     定位仍用 left/top（全局 button:active 带 transform，用它定位会跳位）。 -->
+<div class="agentball" id="btnAgent" role="button" tabindex="0" aria-label="Agent"
+     data-tip="Agent" data-desc="点一下开面板，图标会先退场；按住可以拖到画板里任意位置，双击回到默认位置">
+  <span class="ab-aura" aria-hidden="true"></span>
+  <span class="ab-orb" aria-hidden="true">
+    <span class="ab-body">
+      <span class="ab-flow f1"></span>
+      <span class="ab-flow f2"></span>
+      <span class="ab-flow f3"></span>
+      <span class="ab-shine"></span>
+      <span class="ab-eyes">
+        <i class="ab-eye"></i>
+        <i class="ab-eye"></i>
+      </span>
+    </span>
+  </span>
+</div>
+
+<!-- ============ 底部工具坞 ============ -->
+<div class="dock ui">
+  <button id="btnUpload" class="dbtn" data-tip="上传素材" data-desc="图片 / 视频 / 音频，可一次选多个">
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V4.4M6.6 7.6 10 4.2l3.4 3.4"/><path d="M4.2 13v2a1.9 1.9 0 0 0 1.9 1.9h7.8a1.9 1.9 0 0 0 1.9-1.9v-2"/></svg>
+  </button>
+  <button id="btnNote" class="dbtn" data-tip="文本节点" data-desc="写描述、备注、文案（N）">
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4.4 5.6h11.2M4.4 10h11.2M4.4 14.4h6.6"/></svg>
+  </button>
+  <button id="btnImg" class="dbtn" data-tip="图片节点" data-desc="输入描述，用模型生成图片">
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3.2" y="4.4" width="13.6" height="11.2" rx="2.4"/><circle cx="7.4" cy="8" r="1.3"/><path d="M4.4 14.2 8 10.8l2.2 2.1 1.9-1.7 3.5 3"/></svg>
+  </button>
+  <button id="btnGen" class="dbtn" data-tip="视频节点" data-desc="输入描述，用模型生成视频">
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3.2" y="4.6" width="10.4" height="10.8" rx="2.2"/><path d="M13.6 9.2l3.4-1.9v5.4l-3.4-1.9z"/><path d="M7.6 8.4l2.9 1.6-2.9 1.6z" fill="currentColor" stroke="none"/></svg>
+  </button>
+  <button id="btnFrame" class="dbtn" data-tip="分组框" data-desc="把几个镜头框在一起，方便整块移动">
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 7V4.4a1 1 0 0 1 1-1H7"/><path d="M13 3.4h2.6a1 1 0 0 1 1 1V7"/><path d="M16.6 13v2.6a1 1 0 0 1-1 1H13"/><path d="M7 16.6H4.4a1 1 0 0 1-1-1V13"/></svg>
+  </button>
+  <button id="btnRun" class="dbtn run" data-tip="跑片队列" data-desc="把这一板的镜头排进服务端队列，关掉页面也照跑">
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M6.8 4.6 15 10l-8.2 5.4z"/></svg>
+    <span class="dbadge" id="runBadge"></span>
+  </button>
+  <span class="dsep"></span>
+  <button id="dockAdd" class="dadd" data-tip="添加节点" data-desc="文本、脚本、视频、图片">
+    <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 5v10M5 10h10"/></svg>
+  </button>
+</div>
+
+<!-- ============ 左下控制台：总览 + 状态 + 缩放，一个板块 ============ -->
+<div class="foot ui" id="leftDock">
+  <!-- 总览区：点/拖可定位镜头，可单独收起 -->
+  <div class="minimap" id="minimap" aria-label="画布总览">
+    <div class="mmhead"><span>总览</span><button id="mmToggle" title="收起 / 展开总览">▾</button></div>
+    <canvas id="miniCv" width="208" height="132"></canvas>
+    <div class="mmtip">点击定位 · 拖动平移</div>
+  </div>
+  <!-- 状态区 -->
+  <div class="statusbar statusbar2">
+    <span class="st"><i class="dot" id="saveDot"></i><span id="saveTxt">已保存</span></span>
+    <span id="stCount">0 个节点</span>
+    <span id="stMedia">0 个媒体</span>
+    <span id="stLink">0 条连线</span>
+    <button id="btnMediaDir" class="stbtn" data-tip="素材文件夹" data-desc="上传的文件和生成的视频都存在这里">打开</button>
+  </div>
+  <!-- 缩放区 -->
+  <div class="zoomer">
+    <button id="btnFit" class="zico" data-tip="适应全部" data-desc="把全部节点缩放到看得见（F）">
+      <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 7.6V4.4a1 1 0 0 1 1-1h3.2M12.4 3.4h3.2a1 1 0 0 1 1 1v3.2M16.6 12.4v3.2a1 1 0 0 1-1 1h-3.2M7.6 16.6H4.4a1 1 0 0 1-1-1v-3.2"/></svg>
+    </button>
+    <span class="zline"></span>
+    <button id="zOut" data-tip="缩小" data-desc="滚轮往下也能缩小">−</button>
+    <button id="btnReset" class="zval" data-tip="回到 100%" data-desc="按 0 也可以"><span id="zVal">100%</span></button>
+    <button id="zIn" data-tip="放大" data-desc="滚轮往上也能放大">＋</button>
+  </div>
+</div>
+
+<div class="empty" id="empty">
+  <!-- 主页模式（body.home）下才出现：从主页回到刚才那块画板 -->
+  <button class="eexit" id="btnHomeExit" data-tip="进入画布" data-desc="回到当前画板，接着编辑（Esc 也行）">
+    进入画布 <span class="earrow">→</span>
+  </button>
+  <div class="ehead">
+    <h1>开始创作</h1>
+    <p>把图片、视频、音频拖进来，或从下面选一个开始</p>
+  </div>
+  <div class="egrid">
+    <button class="ecard" data-add="upload">
+      <span class="eic"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V4.4M6.6 7.6 10 4.2l3.4 3.4"/><path d="M4.2 13v2a1.9 1.9 0 0 0 1.9 1.9h7.8a1.9 1.9 0 0 0 1.9-1.9v-2"/></svg></span>
+      <span class="eTxt"><span class="et">上传素材</span><span class="es">图片 / 视频 / 音频</span></span>
+    </button>
+    <button class="ecard" data-add="note">
+      <span class="eic"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4.4 5.6h11.2M4.4 10h11.2M4.4 14.4h6.6"/></svg></span>
+      <span class="eTxt"><span class="et">文本 / 脚本</span><span class="es">描述、备注、文案</span></span>
+    </button>
+    <button class="ecard" data-add="gen">
+      <span class="eic"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3.2" y="4.6" width="10.4" height="10.8" rx="2.2"/><path d="M13.6 9.2l3.4-1.9v5.4l-3.4-1.9z"/></svg></span>
+      <span class="eTxt"><span class="et">生成视频</span><span class="es">文生视频 · 可加参考图</span></span>
+    </button>
+    <button class="ecard" data-add="genimg">
+      <span class="eic"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3.2" y="4.4" width="13.6" height="11.2" rx="2.4"/><circle cx="7.4" cy="8" r="1.3"/><path d="M4.4 14.2 8 10.8l2.2 2.1 1.9-1.7 3.5 3"/></svg></span>
+      <span class="eTxt"><span class="et">生成图片</span><span class="es">文生图 · 可加参考图</span></span>
+    </button>
+    <button class="ecard" data-add="frame">
+      <span class="eic"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 7V4.4a1 1 0 0 1 1-1H7"/><path d="M13 3.4h2.6a1 1 0 0 1 1 1V7"/><path d="M16.6 13v2.6a1 1 0 0 1-1 1H13"/><path d="M7 16.6H4.4a1 1 0 0 1-1-1V13"/></svg></span>
+      <span class="eTxt"><span class="et">分组框</span><span class="es">把几个卡片框在一起</span></span>
+    </button>
+    <button class="ecard" data-add="lib">
+      <span class="eic"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M3 6.2A1.6 1.6 0 0 1 4.6 4.6h2.7l1.6 1.8h5.5A1.6 1.6 0 0 1 16 8v6.4a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 14.4z"/></svg></span>
+      <span class="eTxt"><span class="et">素材库</span><span class="es">从做过的素材里挑</span></span>
+    </button>
+  </div>
+  <div class="ehow" id="firstHow">
+    <div class="eh-h">第一次用？按这 4 步走 <span id="ehProgress"></span></div>
+    <label class="eh-row" data-step="0"><input type="checkbox"><span>先到 <b>设置 → 模型</b> 填你自己的接口和 Key</span></label>
+    <label class="eh-row" data-step="1"><input type="checkbox"><span>右键空白处添加节点</span></label>
+    <label class="eh-row" data-step="2"><input type="checkbox"><span>在节点里写清画面和台词，点生成</span></label>
+    <label class="eh-row" data-step="3"><input type="checkbox"><span>拖圆点连线看顺序，最后点「导出」备份</span></label>
+  </div>
+
+  <div class="efoot">右键空白处随时添加 · 拖卡片右侧圆点连线 · 空格拖拽平移 · Ctrl+K 搜节点</div>
+  <div class="eboard" id="homeBoard"></div>
+</div>
+
+<input type="file" id="picker" multiple accept="image/*,video/*,audio/*" hidden>
+<input type="file" id="zipPicker" accept=".zip" hidden>
+<input type="file" id="avatarPicker" accept="image/*" hidden>
+
+<div class="mask" id="dupMask">
+  <div class="dupbox">
+    <div class="duphead">
+      <b id="dupTitle">发现重复素材</b>
+      <button class="x" id="dupClose" title="取消本次上传">✕</button>
+    </div>
+    <p class="duptip">这些文件在素材库里已经有一样的内容了。选「用已有的」就不重复占空间。</p>
+    <div class="duplist" id="dupList"></div>
+    <div class="dupfoot">
+      <button id="dupSkipAll" class="ghost">全部跳过</button>
+      <span class="spacer"></span>
+      <button id="dupCancel">取消上传</button>
+      <button id="dupOk" class="primary">继续</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="histMask">
+  <div class="histbox">
+    <div class="duphead">
+      <b>画板历史版本</b>
+      <button class="x" id="histClose" title="关闭">✕</button>
+    </div>
+    <p class="duptip">每次改动后自动留一份旧版本，最多留 16 份。恢复时当前内容会先存成一份新历史，不会直接丢掉。</p>
+    <div class="histlist" id="histList"></div>
+    <div class="dupfoot">
+      <span class="hist-note" id="histCount"></span>
+      <span class="spacer"></span>
+      <button id="histCancel" class="ghost">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="mask findmask" id="findMask">
+  <div class="findbox">
+    <div class="findhead">
+      <span class="fico">⌕</span>
+      <input id="findInput" placeholder="搜镜号 / 台词 / 模型 / 节点名…" autocomplete="off" spellcheck="false">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="findlist" id="findList"></div>
+    <div class="findfoot"><span>↑↓ 选择 · Enter 定位 · 点击直接跳过去</span><span id="findCount"></span></div>
+  </div>
+</div>
+
+<!-- ============ 设置抽屉 ============ -->
+<div class="dscrim" id="setScrim"></div>
+<aside class="drawer" id="setDrawer" aria-hidden="true">
+  <div class="dhead">
+    <b>设置</b>
+    <button class="x" id="setClose" title="关闭（Esc）">✕</button>
+  </div>
+  <div class="dbody">
+
+    <nav class="dtabs" id="setTabs">
+      <button class="on" data-t="api">模型</button>
+      <button data-t="view">显示</button>
+      <button data-t="fx">连线特效</button>
+      <button data-t="help">使用手册</button>
+    </nav>
+
+    <!-- 模型 -->
+    <section class="dpane on" data-p="api">
+      <div class="dnote">三类分开管：<b>图片生成</b>、<b>视频生成</b>、<b>文本模型</b>。每类想放几条就放几条，随时增删；同类里标着「默认」的那条生效，生成时优先用它。Key 只写进本机 <code>当前版本目录的 data\providers.json</code>，页面永远只显示掩码，删掉这一条就一并删了。</div>
+      <div class="pgroups" id="provGroups"></div>
+      <div class="plegend">
+        <span class="pl"><span class="ptag wire">已接通</span>画布现在真能拿它跑生成</span>
+        <span class="pl"><span class="ptag wait">待接入</span>配置先存着，协议适配还没做完，用了会明确提示</span>
+      </div>
+      <div class="frow" style="margin-top:4px">
+        <button id="provReload" class="ghost">重新读取</button>
+        <span class="fmsg" id="provMsg"></span>
+      </div>
+      <div class="dnote" id="provFile" style="margin-top:10px">配置文件：当前版本目录的 data\providers.json</div>
+    </section>
+
+
+    <!-- 镜头分级 -->
+    <section class="dpane" data-p="tier">
+      <div class="dnote">把镜头按<b>在剧里的重要性</b>分成三档，分级决定它值多少资源：
+        <span class="tier-tag p0">P0</span> 关键剧情镜 —— 优先跑、走高配线路、多出几版候选挑最顺滑的、失败多试几次；
+        <span class="tier-tag p1">P1</span> 常规叙事镜 —— 默认线路、出一版；
+        <span class="tier-tag p2">P2</span> 过场空镜 —— 走省成本线路、出一版、默认不质检。<br>
+        级别由拆镜时的分镜师自动判定，也可以在画布上点镜头卡上的徽标手动改。<b>分级在排产时就定好</b>，事后补标要返工。</div>
+
+      <div class="dsub">分级线路</div>
+      <div class="frow">
+        <label class="fld grow">
+          <span><span class="tier-tag p0">P0</span> 关键镜专用线路</span>
+          <select id="tierP0"><option value="">跟随默认线路</option></select>
+        </label>
+        <label class="fld grow">
+          <span><span class="tier-tag p2">P2</span> 过场镜省成本线路</span>
+          <select id="tierP2"><option value="">跟随默认线路</option></select>
+        </label>
+      </div>
+
+      <div class="dsub">候选与重试</div>
+      <div class="frow">
+        <label class="fld grow">
+          <span>关键镜出几版候选</span>
+          <select id="tierCands">
+            <option value="1">1 版</option>
+            <option value="2">2 版（推荐）</option>
+            <option value="3">3 版</option>
+            <option value="4">4 版</option>
+          </select>
+        </label>
+        <label class="fld grow">
+          <span>关键镜最多重试几次</span>
+          <select id="tierRetry">
+            <option value="2">2 次</option>
+            <option value="3">3 次</option>
+            <option value="4">4 次（推荐）</option>
+            <option value="5">5 次</option>
+            <option value="6">6 次</option>
+          </select>
+        </label>
+      </div>
+      <div class="frow">
+        <label class="fld grow">
+          <span>过场镜（P2）也跑质检</span>
+          <select id="tierQaP2">
+            <option value="0">不跑（省额度，推荐）</option>
+            <option value="1">跑</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="dsub">尾帧衔接</div>
+      <div class="dnote" style="margin-bottom:6px">上一镜的<b>最后一帧</b>自动当下一镜的首帧参考，镜头之间才接得上、不跳画面。
+        这一镜必须等上一镜出片才能提交，所以开启后同一场次内的镜头会排队跑。</div>
+      <div class="frow">
+        <label class="fld grow">
+          <span>衔接方式</span>
+          <select id="tierChain">
+            <option value="scene">同一场次内衔接（推荐）</option>
+            <option value="all">全片逐镜衔接</option>
+            <option value="off">不接（全部并行，最快）</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="frow" style="margin-top:10px">
+        <button id="tierSave" class="primary">保存</button>
+        <span class="fmsg" id="tierMsg"></span>
+      </div>
+    </section>
+
+    <!-- 显示 -->
+    <section class="dpane" data-p="view">
+      <div class="dnote">调的是<b>整个界面的字号</b>——顶栏菜单、设置面板、右键菜单、素材库、画布节点文字全部一起变。只放大文字，卡片和布局尺寸不变。嫌不够大就把下面的滑杆拖到 200%。</div>
+      <div class="dsub">界面字号</div>
+      <div class="seg" id="fsSeg">
+        <button data-fs="s">小</button>
+        <button data-fs="m">标准</button>
+        <button data-fs="l">大</button>
+        <button data-fs="xl">特大</button>
+        <button data-fs="xxl">超大</button>
+      </div>
+      <div class="frow" style="margin-top:12px">
+        <label class="fld grow">
+          <span>微调 <b id="fsPct">115%</b></span>
+          <input type="range" id="fsRange" min="100" max="200" step="1" value="115">
+        </label>
+      </div>
+      <div class="fsdemo" id="fsDemo">
+        <div class="fsdemo-t">画面：黄昏的旧城屋顶，暖光斜切</div>
+        <div class="fsdemo-s">菜单、按钮、正文都按这个比例一起缩放</div>
+      </div>
+    </section>
+
+    <!-- 连线特效 -->
+    <section class="dpane" data-p="fx">
+      <div class="dnote">选中任意节点时，与它相连的线会变成实线，并叠一层流动光效。鼠标移到卡片上可预览，点一下即选用。</div>
+      <div class="dsub">流动效果</div>
+      <div class="fxgrid" id="fxGrid"></div>
+      <div class="dsub">光效颜色</div>
+      <div class="colors" id="fxColors"></div>
+      <div class="frow" style="margin-top:12px">
+        <label class="fld grow">
+          <span>流动速度 <b id="fxSpeedVal">1.0×</b></span>
+          <input type="range" id="fxSpeed" min="0.4" max="2.4" step="0.1" value="1">
+        </label>
+      </div>
+      <label class="chk" style="margin-top:12px">
+        <input type="checkbox" id="fxMotion" checked>
+        <span>关闭连线动效（节点多、嫌晃眼时勾上，省性能）</span>
+      </label>
+      <div class="dsub" style="margin-top:16px">渲染质量</div>
+      <div class="seg" id="qualSeg">
+        <button data-q="auto">自动</button>
+        <button data-q="high">高</button>
+        <button data-q="low">省电</button>
+      </div>
+      <div class="dnote" id="qualNote" style="margin-top:8px">闪电和藤蔓用的是多层辉光 + 实时重算的几何，画面最好看也最吃性能。「自动」会在连线超过 70 条、或同时点亮超过 12 条时降级成轻量绘制：光效还在，辉光层次、分叉、火星会被省掉。</div>
+      <div class="fxprev">
+        <svg viewBox="0 0 320 60" width="100%" height="60">
+          <path d="M8,30 C80,30 100,12 160,30 C220,48 240,30 312,30" class="fxprev-base"/>
+          <path d="M8,30 C80,30 100,12 160,30 C220,48 240,30 312,30" class="fxprev-glow"/>
+          <path d="M8,30 C80,30 100,12 160,30 C220,48 240,30 312,30" class="fxprev-flow"/>
+        </svg>
+        <span>实时预览</span>
+      </div>
+    </section>
+
+    <!-- 使用手册 -->
+    <section class="dpane doc" data-p="help">
+      <h3>第一次用：先把模型配好</h3>
+      <p>画布自己不卖模型，它负责把「描述」送到<b>你自己的接口</b>上。第一次打开会让你接上三类线路（前两类必填）：</p>
+      <ul>
+        <li><b>先点预设</b>：视频 / 图片 / 文本每一块都有一行预设标签（豆比特、漫客AI、即梦 Seedream、即梦 Seedance、可灵、通义万相、MiniMax 海螺、GPT Image、硅基流动、智谱、DeepSeek、Kimi、Ollama 本地…）。点一下，名称、协议、接口地址、模型名连同高级请求映射一起填好，你只需要粘 Key。</li>
+        <li><b>视频模型（必填）</b>：预设没有你想用的线路就手填，协议选中转站（<code>/video/generations</code>）、火山方舟、阿里通义、可灵或自定义映射。</li>
+        <li><b>图片模型（必填）</b>：多数中转站都是 OpenAI 兼容的 <code>/images/generations</code>；漫客AI 这类特殊结构已经写在预设的高级映射里，不用自己写 JSON。</li>
+        <li><b>文本模型（可选）</b>：现在不配也能正常出图出视频，留着以后润色提示词用。</li>
+      </ul>
+      <p>填完点「测试连接」先验一遍 Key 和地址（只读模型列表，不扣费），再点「保存并开始使用」。
+        顶栏右侧会常驻一个入口：没配模型时是红点「配置模型」，配好后变成版本号，点开就是维护面板。</p>
+
+      <h3>备份 / 换电脑 / 清空</h3>
+      <ul>
+        <li><b>备份配置</b>：顶栏版本号 → 「备份配置」，下载一个 json（里面含 Key，自己保管好）。</li>
+        <li><b>恢复配置</b>：同一处点「恢复配置」，选那个 json，模型线路全回来。</li>
+        <li><b>清空配置</b>：只清模型、Key 和向导记录，<b>画板、素材、生成历史一张不动</b>。</li>
+        <li><b>整个搬家</b>：把程序旁边的 <code>data</code> 与 <code>media</code> 两个文件夹一起拷走即可。</li>
+      </ul>
+
+      <h3>画布怎么用</h3>
+      <ul>
+        <li><b>加节点</b>：底部工具坞有文本 / 图片 / 视频 / 分组框；空白处双击＝文本；右键＝菜单；也可以把图片视频直接拖进来。</li>
+        <li><b>连线</b>：鼠标移到卡片右侧边缘，出现圆点后按住拖到另一个卡片上松手。线的方向不影响生成。</li>
+        <li><b>引用素材</b>：在图片 / 视频节点的描述框里输入 <code>@</code>，选一个素材，它就会作为参考图（或首帧）一起发出去。</li>
+        <li><b>框选</b>：空白处按住拖出选框，选中多个节点；顶部会出现对齐工具条，其中有删除按钮，也可以直接按 Delete。</li>
+        <li><b>缩放 / 平移</b>：滚轮缩放；按住空格拖动平移；左下角有缩放按钮和总览图。</li>
+        <li><b>撤销</b>：Ctrl+Z，重做 Ctrl+Shift+Z。</li>
+      </ul>
+
+      <h3>生成图片 / 视频</h3>
+      <ul>
+        <li>在节点描述框里写画面，底栏选模型、画幅、画质；视频还能设秒数（点秒数可以直接输入），点右侧按钮开始。</li>
+        <li>底栏会实时显示预估费用。视频按秒计费，价格取决于你在「模型」里填的那条线路。</li>
+        <li>生成中卡片上有进度；完成后成片直接贴在卡片上，双击可以看大图 / 播放。</li>
+        <li>失败会写明原因（Key 错、余额不足、参数不支持等），改完再点一次即可。</li>
+      </ul>
+
+      <h3>参考图与参考视频</h3>
+      <ul>
+        <li><b>首帧</b>：把一张图片连到视频节点，或在描述里 <code>@</code> 它，模型会以它作为第一帧。</li>
+        <li><b>参考</b>：底栏切到「参考」模式，可以同时挂多张图（上限看模型），用来锁定人物长相、服装、场景。</li>
+        <li>有的线路只支持文生视频，切到参考模式时底栏会明确提示「图片不发送」，不会白扣费。</li>
+      </ul>
+
+      <h3>界面</h3>
+      <p>左侧竖条：画布标记、素材库、使用手册、主题、设置。底部中间是新建节点。鼠标停在任意图标上会显示说明；顶栏「视图」里可以关掉网格点、节点名称和连线动效。设置里能调界面字号、连线特效和渲染质量。</p>
+
+      <h3>画板与备份</h3>
+      <p>左上角可以切换画板，一块画板一个文件，自动存盘。每个画板都能单独「导出」，把画板和用到的素材打成一个 zip；换电脑时用「导入」恢复。</p>
+
+      <h3>常见问题</h3>
+      <p><b>先看报错对照</b>，九成问题都在这四行里：</p>
+      <table class="doc-tb">
+        <tr><th>现象</th><th>原因</th><th>怎么改</th></tr>
+        <tr><td><code>401</code> / <code>403</code> / Key invalid</td><td>Key 错、过期、或没有这个模型的权限</td><td>重新粘 Key；中转站要确认后台已开通该模型分组</td></tr>
+        <tr><td><code>404</code> / Model not found</td><td>模型名和接口方要求的不一样，或地址少了 <code>/v1</code></td><td>用预设里的模型名；地址补成 <code>https://…/v1</code>，点一次「测试连接」会自动纠正</td></tr>
+        <tr><td><code>429</code> / 限流</td><td>并发太多或余额不足</td><td>等一会儿再点，或换一条线路</td></tr>
+        <tr><td>一直很慢、进度不动</td><td>中转站排队；视频本来就是异步任务</td><td>几十秒到几分钟正常；超过 10 分钟换线路，关掉页面进度不丢</td></tr>
+      </table>
+      <ul>
+        <li><b>提示「还没配接口」</b>：点顶栏「配置模型」或进「设置 → 模型」加一条，并设为默认。</li>
+        <li><b>视频生成很慢</b>：视频是异步任务，几十秒到几分钟都正常，关掉页面再回来进度还在。</li>
+        <li><b>数据在哪</b>：都在程序旁边的 <code>data</code> 与 <code>media</code> 文件夹里，拷走这两个文件夹就等于搬家。</li>
+      </ul>
+    </section>
+
+  </div>
+</aside>
+
+<!-- ============ 跑片队列 抽屉 ============ -->
+<div class="dscrim" id="runScrim"></div>
+<aside class="drawer" id="runDrawer" aria-hidden="true">
+  <div class="dhead">
+    <b>跑片队列</b>
+    <button class="x" id="runClose" title="关闭（Esc）">✕</button>
+  </div>
+  <div class="dbody">
+    <div class="dnote">把这一板的镜头排进<b>服务端队列</b>，按连线顺序开跑。任务跑在服务里，
+      不是跑在页面上——<b>关掉浏览器也继续</b>，回来重开画板，成片已经贴在节点上了。
+      已经有结果的不重跑；同样的提示词跑过会直接复用，不会重复扣费。</div>
+    <div class="runTabs" id="runTabs">
+      <button class="rtab on" type="button" data-rt="jobs">任务</button>
+      <button class="rtab" type="button" data-rt="report">生成报告</button>
+      <button class="rtab" type="button" data-rt="retake">补拍不合格<i id="rtBadge"></i></button>
+    </div>
+    <section class="rtpane" id="runPaneJobs">
+      <div class="runbar">
+        <button id="runStart" class="prim">▶ 跑全片</button>
+        <label class="runchk"><input type="checkbox" id="runForce"> 连已有结果一起重跑</label>
+      </div>
+      <div class="runstat" id="runStat">—</div>
+      <div class="joblist" id="jobList"></div>
+      <div class="frow" style="margin-top:12px">
+        <button id="runClear" class="ghost">清空已完成</button>
+        <span class="fmsg" id="runMsg"></span>
+      </div>
+      <div class="dnote" style="margin-top:10px">并发、重试次数在启动参数里：
+        <code>python server.py --port 8765 --jobs 2</code>。中转站多半只给 2~5 路并发，别贪。</div>
+    </section>
+    <section class="rtpane" id="runPaneReport" hidden>
+      <div class="qasum" id="qaSum">—</div>
+      <div class="qalist" id="qaList"></div>
+      <div class="qafoot">
+        <button id="qaGoRetake" class="prim" type="button">去补拍不合格</button>
+        <span class="fmsg" id="qaMsg"></span>
+      </div>
+    </section>
+    <section class="rtpane" id="runPaneRetake" hidden>
+      <div class="qasum" id="qaRetakeSum">—</div>
+      <div class="qalist" id="qaRetakeList"></div>
+      <div class="qafoot">
+        <button id="qaRetakeAll" class="prim" type="button">补拍全部不合格</button>
+        <span class="fmsg" id="qaRetakeMsg"></span>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<!-- ============ 我的 抽屉 ============ -->
+<div class="dscrim" id="meScrim"></div>
+<aside class="drawer narrow" id="meDrawer" aria-hidden="true">
+  <div class="dhead">
+    <b>我的</b>
+    <button class="x" id="meClose" title="关闭（Esc）">✕</button>
+  </div>
+  <div class="dbody">
+    <div class="mehead">
+      <button class="avbig" id="meAvatar" title="点击更换头像">
+        <span id="meAvTxt">酷</span>
+      </button>
+      <div class="mehint">点头像可上传图片，建议方形，会自动压到 128px</div>
+    </div>
+    <div class="dsub">当前画板</div>
+    <div class="meboard" id="meBoard"></div>
+
+    <!-- 账户信息并入「我的」：点头像就能看授权状态 -->
+    <div class="dsub">账户与授权</div>
+    <div class="accbox">
+      <div class="accrow"><span>账户</span><b id="accEmail">—</b></div>
+      <div class="accrow"><span>授权</span><b id="accLic">—</b></div>
+      <div class="accrow"><span>试用</span><b id="accTrial">—</b></div>
+      <div class="accrow"><span>机器码</span><b id="accHwid">—</b></div>
+    </div>
+    <div class="dnote" style="margin-top:10px">授权码绑定本机机器码。换电脑时请把新电脑的机器码发给售后换绑。</div>
+    <div class="frow" style="margin-top:12px">
+      <button class="fbtn" id="accRelogin">退出登录</button>
+      <button class="fbtn" id="accResetPw">重置密码</button>
+      <button class="fbtn" id="accRefresh">刷新状态</button>
+      <span class="fmsg" id="accMsg"></span>
+    </div>
+  </div>
+</aside>
+
+<!-- ============ 右侧 Agent 面板 ============ -->
+<aside class="chat" id="chat" aria-hidden="true">
+  <div class="chat-grip" id="chatGrip" title="拖动调宽"></div>
+
+  <div class="chat-h">
+    <span class="chat-hav" aria-hidden="true">
+      <svg viewBox="0 0 256 256" width="18" height="18">
+        <rect width="256" height="256" rx="56" fill="#16181d"/>
+        <path d="M104 122 156 92M104 134 156 164" stroke="#fff" stroke-width="14" stroke-linecap="round" opacity=".9"/>
+        <rect x="51" y="101" width="54" height="54" rx="11" fill="#fff"/>
+        <rect x="158" y="62" width="48" height="48" rx="10" fill="#fff" opacity=".84"/>
+        <rect x="156" y="144" width="52" height="52" rx="9" fill="#8f9bff"/>
+        <rect x="173" y="161" width="18" height="18" rx="3" fill="#fff"/>
+      </svg>
+    </span>
+    <b id="chatTitle">Agent</b>
+    <div class="chat-hacts">
+      <button id="chatHist" data-tip="历史对话" data-desc="看回以前的对话，点一条就能接着聊">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 10a6.8 6.8 0 1 0 2-4.8"/><path d="M3.2 3.4v3.2h3.2"/><path d="M10 6.4V10l2.6 1.6"/></svg>
+      </button>
+      <button id="chatNew" data-tip="新建对话" data-desc="清空当前对话，重新开一轮">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 4.6v10.8M4.6 10h10.8"/></svg>
+      </button>
+      <button id="chatPop" data-tip="独立窗口" data-desc="把这个对话拖成一个单独窗口，可以摆到另一块屏上">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 3.6h5v5"/><path d="M16.4 3.6 9.6 10.4"/><path d="M16.4 12.2v3.2a1.4 1.4 0 0 1-1.4 1.4H4.6a1.4 1.4 0 0 1-1.4-1.4V5a1.4 1.4 0 0 1 1.4-1.4h3.2"/></svg>
+      </button>
+      <button id="chatClose" data-tip="收起" data-desc="收起 Agent 面板（Esc）">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5.6 5.6l8.8 8.8M14.4 5.6l-8.8 8.8"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="chat-body" id="chatBody">
+    <div class="cwel" id="chatWel">
+      <div class="cwel-top">
+        <span class="cwel-av">酷</span>
+        <div class="cwel-tx">
+          <div class="cwel-t">你好，我是酷联助手</div>
+          <div class="cwel-s">拆剧本、写分镜、拼提示词，说一句就行</div>
+        </div>
+      </div>
+      <div class="cwel-tabs" id="chatTabs">
+        <button class="on" data-tp="pick">精选</button>
+        <button data-tp="skill">Skill</button>
+      </div>
+      <div class="cwel-list" id="chatCards"></div>
+    </div>
+    <div class="cmsgs" id="chatMsgs"></div>
+  </div>
+
+  <div class="chat-foot">
+    <div class="cbox">
+      <div class="cattach" id="chatAttach" hidden></div>
+      <textarea id="chatInput" rows="1" placeholder="输入想创作的内容。@ 引用画布节点，或直接点下面的技能"></textarea>
+      <div class="crow">
+        <button class="cmin" id="chatPlus" aria-haspopup="menu" aria-expanded="false"
+                data-tip="添加" data-desc="上传本地图片 / 视频 / 文档，或把画布上的内容带进来">＋</button>
+        <button class="csel" id="chatModel" aria-haspopup="menu" aria-expanded="false"
+                data-tip="选择模型" data-desc="这次对话用哪个模型，也可以去配置自定义模型"></button>
+        <button class="csel" id="chatSkill" aria-haspopup="menu" aria-expanded="false"
+                data-tip="技能" data-desc="台词润色、一致性检查、节奏诊断等">技能<span class="caret"></span></button>
+        <span class="cgrow"></span>
+        <button class="csend" id="chatSend" disabled data-tip="发送" data-desc="Ctrl + Enter">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15.4V4.8"/><path d="M5.4 9.4 10 4.8l4.6 4.6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="chint">内容由 AI 生成，请注意甄别</div>
+  </div>
+  <div class="chist" id="chatHistPanel" hidden>
+    <div class="chist-h">
+      <span>历史对话</span>
+      <button id="chatHistClose" title="收起">×</button>
+    </div>
+    <div class="chist-list" id="chatHistList"></div>
+  </div>
+  <div class="cmenu" id="chatMenu" role="menu" hidden></div>
+  <input type="file" id="chatFile" multiple hidden
+         accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.md,.csv,.xlsx,.ppt,.pptx,.json">
+</aside>
+
+<div class="pipnote" id="pipNote">
+  <span>对话已弹出为独立窗口</span>
+  <button id="pipBack">收回</button>
+</div>
+
+<!-- ============ 重连提示小卡 ============ -->
+<div class="tipcard" id="relinkTip">
+  <div class="tiphead">连线已断开，正在跟随鼠标</div>
+  <p>拖到任意节点上松手，就连到那个节点；<b>点空白处</b>或按 <b>Esc</b> 取消，原来的线会还原。</p>
+  <label class="tipchk"><input type="checkbox" id="relinkTipNo"><span>不再提示</span></label>
+  <button class="tipok" id="relinkTipOk">知道了</button>
+</div>
+
+<!-- ============ 自动成片向导 ============ -->
+<div class="aw" id="autoWiz" aria-hidden="true">
+  <div class="aw-glass" data-aw="mask"></div>
+  <div class="aw-card" role="dialog" aria-label="自动成片">
+    <div class="aw-top">
+      <span class="aw-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.6 7.4 12 3l8.4 4.4L12 11.8 3.6 7.4Z"/><path d="M3.6 12 12 16.4 20.4 12"/><path d="M3.6 16.6 12 21l8.4-4.4"/>
+        </svg>
+      </span>
+      <div class="aw-tt">
+        <h3>自动成片</h3>
+        <p>剧本拆镜 · 资产对齐 · 托管跑完 · 一键合成</p>
+      </div>
+      <span class="aw-live"><i></i>长期托管</span>
+      <button class="aw-x" id="awClose" title="关闭（Esc）">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5.4 5.4l9.2 9.2M14.6 5.4l-9.2 9.2"/></svg>
+      </button>
+    </div>
+
+    <div class="aw-rail" id="awRail"></div>
+
+    <div class="aw-scroll" id="awBody"></div>
+
+    <div class="aw-bar">
+      <button class="aw-back" id="awPrev">上一步</button>
+      <span class="aw-note" id="awNote"></span>
+      <button class="aw-go" id="awNext"><span>下一步</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 视频复刻向导（上传 → 自动拆镜 → 镜头表 → 复用成片流水线） ============ -->
+<div class="aw" id="rcWiz" aria-hidden="true">
+  <div class="aw-glass" data-rc="mask"></div>
+  <div class="aw-card" role="dialog" aria-label="视频复刻">
+    <div class="aw-top">
+      <span class="aw-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 10h6M3 14h6"/>
+        </svg>
+      </span>
+      <div class="aw-tt">
+        <h3>视频复刻</h3>
+        <p>上传参考视频 · 拆出镜头表 · 复用成片流水线</p>
+      </div>
+      <span class="aw-live"><i></i>参考视频 → 同款新片</span>
+      <button class="aw-x" id="rcClose" title="关闭（Esc）">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5.4 5.4l9.2 9.2M14.6 5.4l-9.2 9.2"/></svg>
+      </button>
+    </div>
+    <div class="aw-rail" id="rcRail"></div>
+    <div class="aw-scroll" id="rcBody"></div>
+    <div class="aw-bar">
+      <button class="aw-back" id="rcPrev">上一步</button>
+      <span class="aw-note" id="rcNote"></span>
+      <button class="aw-go" id="rcNext"><span>下一步</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 后台任务栏（生成中常驻右下角） ============ -->
+<div class="aw-hud" id="awHud" aria-hidden="true"></div>
+
+<!-- ============ 媒体大视图（视频/图片放大） ============ -->
+<div class="bigv" id="bigView" aria-hidden="true">
+  <div class="bigv-mask" data-bv="close"></div>
+  <div class="bigv-box">
+    <div class="bigv-head">
+      <span class="bigv-tt" id="bigvTitle">预览</span>
+      <span class="bigv-meta" id="bigvMeta"></span>
+      <span class="bigv-gap"></span>
+      <button class="bigv-btn" id="bigvHist" title="历史生成">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 10a6.8 6.8 0 1 0 2-4.8"/><path d="M3 4.2v3.6h3.6"/><path d="M10 6.6V10l2.6 1.6"/></svg>
+        <span>历史</span>
+      </button>
+      <button class="bigv-btn" id="bigvDl" title="下载到本地">
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.4v9.2"/><path d="M6.2 9.4 10 13.2l3.8-3.8"/><path d="M3.6 16.4h12.8"/></svg>
+        <span>下载</span>
+      </button>
+      <button class="bigv-x" id="bigvClose" title="关闭（Esc）">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5.4 5.4l9.2 9.2M14.6 5.4l-9.2 9.2"/></svg>
+      </button>
+    </div>
+    <div class="bigv-stage" id="bigvStage"></div>
+    <div class="bigv-vbar" id="bigvVBar" hidden>
+      <button class="bigv-play" id="bigvPlay" title="播放 / 暂停">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path id="bigvPlayIco" d="M8 5.5v13l11-6.5z"/></svg>
+      </button>
+      <span class="bigv-time" id="bigvTime">0:00 / 0:00</span>
+      <div class="bigv-track" id="bigvTrack"><i id="bigvFill"></i><u id="bigvKnob"></u></div>
+      <span class="bigv-vol" title="静音切换" id="bigvMute">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 7.6h2.4l3.4-2.8v10.4L6.6 12.4H4.2z"/><path d="M13.4 7.2a3.8 3.8 0 0 1 0 5.6"/></svg>
+      </span>
+    </div>
+    <div class="bigv-hist" id="bigvHistList" hidden></div>
+  </div>
+</div>
+
+<!-- ============ 文本放大编辑 ============ -->
+<div class="bedit" id="bigEdit" aria-hidden="true">
+  <div class="bedit-mask" data-be="close"></div>
+  <div class="bedit-box">
+    <div class="bedit-head">
+      <span class="bedit-tt" id="beTitle">编辑描述</span>
+      <span class="bedit-hint">支持 @ 引用素材 · Ctrl + Enter 保存</span>
+      <button class="bedit-x" id="beClose" title="关闭（Esc）">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5.4 5.4l9.2 9.2M14.6 5.4l-9.2 9.2"/></svg>
+      </button>
+    </div>
+    <div class="bedit-wrap">
+      <div class="bedit-ed" id="beEd" contenteditable="true" spellcheck="false"></div>
+      <div class="bedit-side">
+        <div class="bedit-sec">本次会用到的素材</div>
+        <div class="bedit-refs" id="beRefs"></div>
+        <div class="bedit-sec">字数</div>
+        <div class="bedit-count" id="beCount">0 字</div>
+      </div>
+    </div>
+    <div class="bedit-foot">
+      <button class="bedit-cancel" id="beCancel">取消</button>
+      <button class="bedit-ok" id="beOk">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 提示词优化 ============ -->
+<div class="optp" id="optPanel" hidden>
+  <div class="optp-head">
+    <span class="optp-ic">
+      <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.6l1.5 4.1 4.1 1.5-4.1 1.5L10 13.8 8.5 9.7 4.4 8.2l4.1-1.5z"/><path d="M15.6 13.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg>
+    </span>
+    <div class="optp-tt">
+      <h4>提示词优化</h4>
+      <p>H3 规则引擎 · 本地运行 · 不联网、不扣积分</p>
+    </div>
+    <button class="optp-x" id="optClose" title="关闭（Esc）">
+      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5.4 5.4l9.2 9.2M14.6 5.4l-9.2 9.2"/></svg>
+    </button>
+  </div>
+
+  <div class="optp-guide" id="optGuide">
+    <b>第一次用？三步就够了</b>
+    <ol>
+      <li><i>1</i>描述框里先写一句画面，长短都行</li>
+      <li><i>2</i>下面挑一种优化方式，结果立刻出在右侧</li>
+      <li><i>3</i>看过预览再点「替换到描述框」，随时可以撤销</li>
+    </ol>
+    <button id="optGuideOk">知道了</button>
+  </div>
+
+  <div class="optp-body">
+    <div class="optp-main">
+      <div class="optp-sec">优化方式 <em id="optMeta"></em></div>
+      <div class="optp-list" id="optList"></div>
+    </div>
+    <div class="optp-out">
+      <div class="optp-bar">
+        <span>优化结果</span>
+        <span class="optp-cnt" id="optCount"></span>
+      </div>
+      <pre id="optOut" tabindex="0"></pre>
+      <div class="optp-notes" id="optNotes"></div>
+    </div>
+  </div>
+
+  <div class="optp-how" id="optHow" hidden>
+    <b>后面想加更多专门的优化方式？</b>
+    <p>所有方式都登记在 <code>canvas/prompt-opt.js</code> 末尾的 <code>PROMPT_OPT.register()</code> 里，加一条就多一项，界面会自动出现，不用动别的文件。</p>
+    <pre id="optHowCode"></pre>
+    <button id="optHowCopy">复制这段代码</button>
+  </div>
+
+  <div class="optp-foot">
+    <button id="optHelp">怎么加新方式</button>
+    <span class="optp-gap"></span>
+    <button id="optRe">重新生成</button>
+    <button id="optCancel">取消</button>
+    <button class="primary" id="optApply">替换到描述框</button>
+  </div>
+</div>
+
+<!-- 登录 / 激活门：授权没通、账户没登，就整块盖住画布。
+     样式见 app.css 末尾「登录门」；逻辑在 app.js 的 gate* 那一节。
+     内容由 JS 按 /api/auth/state 的 gate 字段现搭，不在这里写死四个步骤。 -->
+<div id="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-brand">
+      <img class="gate-mark" src="/logo.svg" alt="">
+      <div class="gate-name">酷联画布</div>
+      <div class="gate-sub" id="gateSub">一张画布，从剧本到成片</div>
+    </div>
+    <div class="gate-body" id="gateBody"></div>
+    <div class="gate-foot">
+      <span>机器码 <b id="gateHwid">—</b></span>
+      <span class="gate-sep">·</span>
+      <span id="gateVer">v2.7.0</span>
+    </div>
+  </div>
+</div>
+
+<script src="/prompt-opt.js"></script>
+<script src="/app.js?v=rc20261210a"></script>
+<script src="/free-setup.js?v=free20261211a"></script>
+</body>
+</html>

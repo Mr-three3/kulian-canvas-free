@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>酷联画布免费版 · 使用说明</title>
+<style>
+  :root{
+    --bg:#0B0B0B; --card:#141414; --card2:#1A1A1A; --line:#2A2A2A; --line2:#333;
+    --ink:#F2F2F2; --ink2:#A8A8A8; --ink3:#787878; --brand:#B4EC51; --brandInk:#0C1206;
+    --warn:#F3B31D; --red:#F0705E; --code:#1E1E1E;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+  body{
+    font:15px/1.85 "Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+    background-image:radial-gradient(#1D1D1D 1px, transparent 1px);
+    background-size:26px 26px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:48px 28px 96px}
+  header.top{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .logo{width:44px;height:44px;border-radius:12px;background:var(--brand);color:var(--brandInk);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex:none}
+  .brand{font-size:20px;font-weight:800;letter-spacing:.4px}
+  .badge{margin-left:auto;font-size:12px;color:var(--ink3);border:1px solid var(--line);
+    padding:4px 12px;border-radius:20px}
+  h1{font-size:30px;line-height:1.35;margin:22px 0 8px;font-weight:800;letter-spacing:.3px}
+  .lead{color:var(--ink2);font-size:15px;margin:0 0 28px}
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:0 0 36px}
+  .toc b{display:block;font-size:13px;color:var(--ink3);font-weight:600;margin-bottom:10px;letter-spacing:1px}
+  .toc ol{margin:0;padding-left:20px;columns:2;column-gap:36px}
+  .toc li{margin:3px 0;color:var(--ink2);font-size:14px}
+  .toc li a{color:var(--ink);text-decoration:none}
+  .toc li a:hover{color:var(--brand)}
+
+  section{margin:0 0 40px;scroll-margin-top:24px}
+  h2{font-size:21px;margin:0 0 4px;font-weight:750;letter-spacing:.2px}
+  h2 .no{color:var(--brand);margin-right:10px;font-weight:800}
+  .h2line{height:1px;background:linear-gradient(90deg,var(--line),transparent);margin:12px 0 20px}
+  h3{font-size:15px;margin:22px 0 8px;font-weight:700;color:var(--ink)}
+  p{margin:0 0 12px;color:var(--ink2)}
+  ul,ol{margin:0 0 14px;padding-left:22px;color:var(--ink2)}
+  li{margin:5px 0}
+  strong{color:var(--ink);font-weight:700}
+  code{background:var(--code);border:1px solid var(--line);border-radius:5px;
+    padding:1px 6px;font:13px/1.6 Consolas,"Courier New",monospace;color:#D9D9D9}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:14px 0}
+  .box.tip{border-left:3px solid var(--brand)}
+  .box.warn{border-left:3px solid var(--warn)}
+  .box.bad{border-left:3px solid var(--red)}
+  .box b{color:var(--ink)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:var(--card2);color:var(--ink3);font-weight:600;font-size:12.5px;letter-spacing:.4px}
+  td{color:var(--ink2)}
+  kbd{display:inline-block;min-width:20px;text-align:center;background:var(--card2);
+    border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;
+    padding:1px 6px;font:12px/1.7 Consolas,monospace;color:var(--ink)}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:16px 0}
+  .steps li{counter-increment:s;position:relative;padding:0 0 16px 44px;margin:0;color:var(--ink2)}
+  .steps li:before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;
+    border-radius:50%;background:var(--brand);color:var(--brandInk);font-weight:800;font-size:13px;
+    display:flex;align-items:center;justify-content:center}
+  .steps li b{display:block;color:var(--ink);margin-bottom:1px}
+  .kbdtable td:first-child{width:190px;color:var(--ink)}
+  .muted{color:var(--ink3);font-size:13px}
+  footer{border-top:1px solid var(--line);margin-top:56px;padding-top:18px;color:var(--ink3);font-size:12.5px}
+  a{color:var(--brand)}
+  @media (max-width:720px){
+    .wrap{padding:28px 16px 64px}
+    h1{font-size:24px}
+    .toc ol{columns:1}
+    .kbdtable td:first-child{width:auto}
+    table{font-size:13px}
+  }
+  @media print{
+    body{background:#fff;color:#111}
+    .toc,.box{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo">酷</div>
+    <div class="brand">酷联画布免费版</div>
+    <div class="badge">使用说明 · v1.1</div>
+  </header>
+
+  <h1>一张无限画布，接上你自己的模型</h1>
+  <p class="lead">免费版是本地程序：没有登录、没有会员、没有内置额度。你在画布上写描述，它把请求发到<b>你自己配置的接口</b>，
+    图片和视频都直接存回这台电脑。下面是从第一次打开到出片的完整说明。</p>
+
+  <div class="toc">
+    <b>目录</b>
+    <ol>
+      <li><a href="#run">启动</a></li>
+      <li><a href="#setup">首次配置模型</a></li>
+      <li><a href="#preset">预设线路一览</a></li>
+      <li><a href="#ui">界面导览</a></li>
+      <li><a href="#canvas">画布操作</a></li>
+      <li><a href="#gen">生成图片与视频</a></li>
+      <li><a href="#ref">参考图与首帧</a></li>
+      <li><a href="#lib">素材库与画板</a></li>
+      <li><a href="#keys">快捷键</a></li>
+      <li><a href="#data">数据、备份与卸载</a></li>
+      <li><a href="#faq">常见问题</a></li>
+      <li><a href="#scope">免费版包含与不包含</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <section id="run">
+    <h2><span class="no">01</span>启动</h2>
+    <div class="h2line"></div>
+    <ol class="steps">
+      <li><b>解压到一个固定位置</b>建议放在 <code>D:\酷联画布免费版\</code> 这类路径，别放在下载目录里随手删掉。程序会在自己旁边生成 <code>data</code> 和 <code>media</code> 两个文件夹，那才是你的作品。</li>
+      <li><b>双击「酷联画布免费版.exe」</b>会先起一个本地服务（只监听本机），再弹出一个独立窗口。首次启动需要 3–8 秒，之后会快一些。</li>
+      <li><b>第一次打开会弹配置向导</b>每一块挑一个预设、粘上 Key，填完点「保存并开始使用」。不想现在配也可以点「先逛逛」，顶栏会留一个「配置模型」的入口。</li>
+    </ol>
+    <div class="box tip">
+      <b>没有登录界面。</b>程序不上传任何东西给你以外的地方；除了「你填的那个模型接口」，它不会连接别的服务器。
+      窗口关掉，后台服务也会一起退出。
+    </div>
+    <div class="box warn">
+      <b>如果双击没反应：</b>先把整个文件夹从压缩包里解压出来再运行（在压缩包里直接双击会失败）；
+      仍然不行就看 <code>%LOCALAPPDATA%\KulianCanvasFree\免费版.log</code>，最后几行会写明原因。
+      报错弹窗里点「是」会直接帮你打开这个日志。
+    </div>
+    <p class="muted">本地端口默认 8790；被其他程序占用时会自动顺延到 8791–8798，再不行由系统分配，不需要你手动改端口。</p>
+  </section>
+
+  <!-- 2 -->
+  <section id="setup">
+    <h2><span class="no">02</span>首次配置模型</h2>
+    <div class="h2line"></div>
+    <p>画布本身不带模型，也没有任何内置 Key。你需要准备两样东西：<b>一个接口地址</b>和<b>一个 API Key</b>。
+      视频、图片各配一条（可以是同一家中转站的不同模型），文本模型可选。</p>
+
+    <h3>每一项填什么</h3>
+    <table>
+      <tr><th style="width:130px">字段</th><th>说明</th><th style="width:210px">示例</th></tr>
+      <tr><td>接口地址</td><td>模型服务的基础地址，通常以 <code>/v1</code> 结尾，不要带具体路径</td><td><code>https://api.xxx.com/v1</code></td></tr>
+      <tr><td>API Key</td><td>服务商后台生成的那串密钥，一般以 <code>sk-</code> 开头</td><td><code>sk-xxxxxxxx</code></td></tr>
+      <tr><td>模型名</td><td>照抄服务商文档里的模型标识，大小写和连字符都要一致</td><td><code>wan2.5-t2v</code></td></tr>
+      <tr><td>接口类型</td><td>决定请求怎么发。不确定就选默认的那一项</td><td>中转站 / OpenAI 兼容</td></tr>
+    </table>
+
+    <h3>三种接口类型怎么选</h3>
+    <ul>
+      <li><b>视频 · 中转站（/video/generations）</b>：最常见。提交任务拿 <code>task_id</code>，再轮询结果。多数聚合中转站都是这套。</li>
+      <li><b>视频 · 火山方舟</b>：模型名要填方舟控制台里创建的<b>推理接入点 ID</b>（<code>ep-</code> 开头），不是模型显示名。</li>
+      <li><b>视频 · 阿里通义（DashScope）</b>：填 DashScope 的 Key，模型名如 <code>wan2.5-t2v</code>。</li>
+      <li><b>视频 · 可灵</b>：Key 栏要写成 <code>access_key:secret_key</code>，中间是英文冒号。</li>
+      <li><b>图片 · OpenAI 兼容</b>：<code>POST /images/generations</code>，返回图片地址。绝大多数中转站与自建服务都支持。</li>
+      <li><b>文本模型</b>：<code>/chat/completions</code>，可选，暂时不配也能正常出图出视频。</li>
+    </ul>
+
+    <div class="box tip">
+      <b>先「测试连接」再保存。</b>测试只读一次模型列表（不会扣生成费用），能立刻分辨是地址错、Key 错，还是模型名不存在。
+      如果服务商只填了域名，程序探测到 <code>/v1</code> 可用时会自动补全。
+    </div>
+    <h3>顶栏那个入口</h3>
+    <ul>
+      <li><b>没配模型时</b>：红点 + 「配置模型」，点一下重新打开配置向导，随时能补。</li>
+      <li><b>配好之后</b>：变成灰色的版本号（如 <code>v1.1</code>），点开是维护面板：添加 / 修改模型、备份配置、恢复配置、清空配置。</li>
+      <li>维护面板和「设置 → 模型」改的是<b>同一份配置</b>，在哪儿改都一样。</li>
+    </ul>
+    <div class="box">
+      <b>以后要改：</b>左上竖条 <b>设置 → 模型</b>。同一类可以放多条，点「默认」切换当前使用的那条；
+      圆点是启用开关；「编辑」改参数；「删除」会连 Key 一起删掉。
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="preset">
+    <h2><span class="no">03</span>预设线路一览</h2>
+    <div class="h2line"></div>
+    <p>配置向导和「设置 → 模型 → 添加」里都有一行预设标签。<b>点一下就把名称、协议、接口地址、模型名，连同高级请求映射一起填好</b>，
+      你只需要粘自己的 Key。认不出该填什么的时候，先找有没有对应预设。</p>
+
+    <h3>视频（必填）</h3>
+    <table>
+      <tr><th style="width:150px">预设</th><th style="width:230px">接口地址</th><th>说明</th></tr>
+      <tr><td>中转站视频</td><td><code>https://www.token01.net/v1</code></td><td>通用中转站写法：<code>POST /video/generations</code> 拿任务号再轮询。换成你自己的中转站只改地址。</td></tr>
+      <tr><td>豆比特</td><td><code>https://www.token01.net/v1</code></td><td>豆比特的几条视频线路（Seedance / MiniMax-H3 / HappyWan），默认模型可在下拉里换。</td></tr>
+      <tr><td>漫客AI</td><td><code>https://api.lk888.ai/v1</code></td><td>漫客AI 的 Seedance 线路。</td></tr>
+      <tr><td>即梦 Seedance</td><td><code>https://ark.cn-beijing.volces.com/api/v3</code></td><td>火山方舟。模型名填推理接入点 ID（<code>ep-</code> 开头）或模型 ID。</td></tr>
+      <tr><td>可灵</td><td><code>https://api-beijing.klingai.com</code></td><td>Key 栏写 <code>access_key:secret_key</code>，中间是英文冒号。</td></tr>
+      <tr><td>通义万相视频</td><td><code>https://dashscope.aliyuncs.com/api/v1</code></td><td>DashScope 异步任务，模型名如 <code>wan2.1-t2v-turbo</code>。</td></tr>
+      <tr><td>MiniMax 海螺</td><td><code>https://api.minimax.chat/v1</code></td><td>官方接口需要 GroupId，预设已把提示写进高级里，按提示补一个数字即可。</td></tr>
+      <tr><td>Runway / Luma</td><td>各自官方地址</td><td>用的是「自定义映射」，请求结构已经在预设里写好，不用自己写 JSON。</td></tr>
+    </table>
+
+    <h3>图片（必填）</h3>
+    <table>
+      <tr><th style="width:150px">预设</th><th style="width:230px">接口地址</th><th>说明</th></tr>
+      <tr><td>即梦 Seedream</td><td><code>https://ark.cn-beijing.volces.com/api/v3</code></td><td>火山方舟的 Seedream，出图稳定，支持参考图。</td></tr>
+      <tr><td>豆比特</td><td><code>https://www.token01.net/v1</code></td><td>Seedream 5.0 pro。预设里已经写好画质档位（1K/1.5K/2K）与参考图字段。</td></tr>
+      <tr><td>漫客AI</td><td><code>https://api.lk888.ai</code></td><td>自定义映射，预设里带完整的 submit / poll 与画幅→尺寸对照表，不用你手写。</td></tr>
+      <tr><td>通义万相</td><td><code>https://dashscope.aliyuncs.com/api/v1</code></td><td>模型名如 <code>wanx2.1-t2i-turbo</code>。</td></tr>
+      <tr><td>GPT Image</td><td><code>https://api.openai.com/v1</code></td><td>OpenAI 官方的 <code>gpt-image-1</code>。</td></tr>
+      <tr><td>硅基流动</td><td><code>https://api.siliconflow.cn/v1</code></td><td>Kolors / FLUX 等开源模型，价格低。</td></tr>
+      <tr><td>智谱 CogView</td><td><code>https://open.bigmodel.cn/api/paas/v4</code></td><td>模型名 <code>cogview-4</code>。</td></tr>
+      <tr><td>MiniMax 图像</td><td><code>https://api.minimax.chat/v1</code></td><td><code>image-01</code>，同样要 GroupId。</td></tr>
+    </table>
+
+    <h3>文本（可选）</h3>
+    <p>DeepSeek、通义千问、豆包、Kimi、智谱 GLM、OpenAI、Ollama 本地、豆比特、漫客AI —— 都是 OpenAI 兼容的
+      <code>/chat/completions</code>，用来润色提示词、整理文本。现在不配也不影响出图出视频，以后随时补。</p>
+
+    <div class="box tip">
+      <b>预设只是把常见写法填好，不是绑定服务商。</b>点完预设后所有字段都还能改：换地址、换模型名、改高级映射都可以。
+      同一个类型可以放多条，用「设为默认」决定当前用哪条。
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section id="ui">
+    <h2><span class="no">04</span>界面导览</h2>
+    <div class="h2line"></div>
+    <table>
+      <tr><th style="width:170px">位置</th><th>是什么</th></tr>
+      <tr><td>顶栏左侧</td><td>当前画板名（可切换 / 新建 / 重命名）、撤销与重做</td></tr>
+      <tr><td>顶栏右侧</td><td>「视图」显示开关（网格点、节点名称、连线动效、小地图）、「导出」备份、<b>免费版入口</b>（红点「配置模型」／版本号，点开是维护面板）</td></tr>
+      <tr><td>左侧竖条</td><td>画布标记（回首页）、素材库、使用手册、主题切换、设置</td></tr>
+      <tr><td>底部工具坞</td><td>上传素材、文本节点、图片节点、视频节点、分组框、添加节点</td></tr>
+      <tr><td>左下角</td><td>总览图（点击定位）、缩放、保存状态</td></tr>
+    </table>
+    <p>鼠标停在任何图标上都会浮出名字和一句说明，不用背。</p>
+  </section>
+
+  <!-- 4 -->
+  <section id="canvas">
+    <h2><span class="no">05</span>画布操作</h2>
+    <div class="h2line"></div>
+    <h3>加节点</h3>
+    <ul>
+      <li>空画布上直接点「开始创作」里的卡片；</li>
+      <li>底部工具坞的图标；或中点那个「＋」；</li>
+      <li>空白处双击＝文本节点，右键＝完整菜单；</li>
+      <li>把图片 / 视频 / 音频文件直接拖进窗口，会自动上传成素材节点。</li>
+    </ul>
+    <h3>连线</h3>
+    <p>鼠标移到卡片右侧中部，出现圆点后按住拖到另一张卡片上松手。连线只是整理关系，生成时并不会自动继承内容；
+      要让一张图参与生成，得在描述框里 <code>@</code> 它，或者把它连到视频卡上当首帧。</p>
+    <h3>引用素材</h3>
+    <p>在描述框里输入 <code>@</code>，会弹出画布上的素材，选中即可；引用后描述框下方会显示一个小标签，点标签上的 × 可取消。</p>
+    <h3>选择、移动、缩放</h3>
+    <ul>
+      <li>空白处拖动＝框选多个节点；顶部会出现对齐工具条；</li>
+      <li>拖卡片空白处＝移动；拖右下角＝改尺寸（生成卡尺寸固定，只改文本卡与素材卡）；</li>
+      <li>滚轮＝以鼠标为中心缩放；按住空格拖动＝平移画布；</li>
+      <li><kbd>Esc</kbd> 取消当前选择 / 关闭浮层。</li>
+    </ul>
+  </section>
+
+  <!-- 5 -->
+  <section id="gen">
+    <h2><span class="no">06</span>生成图片与视频</h2>
+    <div class="h2line"></div>
+    <h3>图片节点</h3>
+    <ol class="steps">
+      <li><b>写描述</b>主体、场景、光线、构图、风格，越具体越稳。</li>
+      <li><b>选参数</b>底栏选「模型」（空＝跟随默认）、画幅、清晰度。</li>
+      <li><b>点生成</b>出图后直接贴在卡片上；点图片可全屏看，右键可另存。</li>
+    </ol>
+    <h3>视频节点</h3>
+    <ol class="steps">
+      <li><b>写描述</b>建议写清：镜头怎么动、主体做什么、环境与光线。视频模型对「动作 + 运镜」最敏感。</li>
+      <li><b>设时长</b>拖滑杆，或直接点底栏那个「8s」输入数字，回车生效（范围按模型自动限制）。</li>
+      <li><b>选画幅与画质</b>竖屏选 9:16，横屏 16:9；画质越高越贵也越慢。</li>
+      <li><b>点生成</b>视频是异步任务，卡片上会有进度；关掉窗口再打开，进度还在，成片会自己贴回来。</li>
+    </ol>
+    <div class="box">
+      <b>关于费用：</b>底栏显示的是按秒价估算的参考值。实际以你的服务商账单为准——视频通常按输出秒数计费，
+      图片按张计费。生成失败一般不计费，但不同平台规则不同，建议第一次先跑一条最短的试水。
+    </div>
+    <div class="box warn">
+      <b>提示「该成片没有音轨」</b>：说明这次模型返回的文件本身没有声音。免费版不会替你关声音；
+      如果你的模型支持音频，检查服务商是否默认关闭了配音开关，或在提示词里描述声音内容。
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="ref">
+    <h2><span class="no">07</span>参考图与首帧</h2>
+    <div class="h2line"></div>
+    <p>视频卡片底栏有一个「首帧 / 参考」切换：</p>
+    <ul>
+      <li><b>首帧</b>：只取一张图作为第 0 秒画面，后面的动作由提示词决定。适合「从这张图开始动」。</li>
+      <li><b>参考</b>：可以挂多张图（上限看模型），用来锁定人物长相、服装、场景风格。适合角色一致性。</li>
+    </ul>
+    <p>挂图方式有两种：把图片卡连到视频卡上，或在描述框里 <code>@</code> 引用。引用后会显示「参考图 N 张」，并在生成前自动上传。</p>
+    <div class="box warn">
+      有的线路<b>只支持文生视频</b>，不接受参考图。切到参考模式时底栏会明确写「仅文生视频 · 图片不发送」，
+      这时挂了图也不会发出去，不会白扣费——换一条支持参考的线路即可。
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section id="lib">
+    <h2><span class="no">08</span>素材库与画板</h2>
+    <div class="h2line"></div>
+    <h3>素材库</h3>
+    <p>左侧「素材库」里是这台电脑上所有上传过的素材和生成过的成品，可以搜索、预览、直接拖进画布。
+      同一个文件重复上传会被识别并复用，不会存两份。</p>
+    <h3>画板</h3>
+    <ul>
+      <li>一块画板一个文件，左上角可以新建、切换、重命名、删除；</li>
+      <li>所有改动自动保存，左下角会显示「已保存」；</li>
+      <li>「导出」会把画板结构和用到的素材打成一个 zip；「导入备份」在新电脑上还原成一块新画板，不会覆盖原有的。</li>
+    </ul>
+  </section>
+
+  <!-- 8 -->
+  <section id="keys">
+    <h2><span class="no">09</span>快捷键</h2>
+    <div class="h2line"></div>
+    <table class="kbdtable">
+      <tr><td><kbd>Ctrl</kbd> + <kbd>Z</kbd></td><td>撤销</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td><td>重做</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td><td>立即保存</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>A</kbd></td><td>全选节点</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>V</kbd> / <kbd>D</kbd></td><td>复制 / 粘贴 / 原地再复制一份</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>搜索节点（按名字、台词、模型）</td></tr>
+      <tr><td><kbd>N</kbd></td><td>新建文本节点</td></tr>
+      <tr><td><kbd>Delete</kbd></td><td>删除选中</td></tr>
+      <tr><td>按住 <kbd>空格</kbd> + 拖动</td><td>平移画布</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>取消选择 / 关闭浮层</td></tr>
+    </table>
+  </section>
+
+  <!-- 9 -->
+  <section id="data">
+    <h2><span class="no">10</span>数据、备份与卸载</h2>
+    <div class="h2line"></div>
+    <table>
+      <tr><th style="width:210px">路径</th><th>内容</th></tr>
+      <tr><td><code>程序目录\data\</code></td><td>画板、素材清单、模型配置（含 Key）、任务记录</td></tr>
+      <tr><td><code>程序目录\media\</code></td><td>你上传的素材与生成出来的图片 / 视频</td></tr>
+      <tr><td><code>%LOCALAPPDATA%\KulianCanvasFree\</code></td><td>窗口缓存与运行日志</td></tr>
+    </table>
+    <ul>
+      <li><b>换电脑</b>：整个程序文件夹拷过去即可，<code>data</code> 与 <code>media</code> 一起带走；模型配置也会跟着走。</li>
+      <li><b>只搬配置</b>：顶栏版本号 → 「备份配置」下载一个 json（<b>里面含 Key，自己保管好</b>）；新机器上「恢复配置」选它即可。旧配置会自动备份成 <code>providers.json.bak</code>。</li>
+      <li><b>清空配置</b>：同一处点「清空配置」，只删模型、Key 和向导记录，<b>画板、素材、生成历史一张不动</b>，清完会重新弹一次向导。</li>
+      <li><b>备份作品</b>：优先用画布里的「导出」，只打包当前画板用到的素材，体积小、可单独恢复。</li>
+      <li><b>卸载</b>：删掉程序文件夹和上面那个缓存目录就干净了，不写注册表、不装服务、不留后台进程。</li>
+      <li><b>Key 安全</b>：Key 只写在本机 <code>data\providers.json</code>，界面上永远显示掩码；把整个文件夹发给别人前，记得先删掉这个文件（或先用「清空配置」）。</li>
+    </ul>
+  </section>
+
+  <!-- 10 -->
+  <section id="faq">
+    <h2><span class="no">11</span>常见问题</h2>
+    <div class="h2line"></div>
+
+    <h3>报错对照表（先看这张）</h3>
+    <table>
+      <tr><th style="width:200px">现象</th><th style="width:230px">原因</th><th>怎么改</th></tr>
+      <tr><td><code>401</code> / <code>403</code> / Key invalid</td><td>Key 错、过期，或没有该模型的权限</td><td>重新粘 Key；中转站确认后台已开通对应模型分组</td></tr>
+      <tr><td><code>404</code> / Model not found</td><td>模型名与接口方要求不一致，或地址少了 <code>/v1</code></td><td>用预设里的模型名；地址补成 <code>https://…/v1</code>，点一次「测试连接」会自动纠正</td></tr>
+      <tr><td><code>400</code> / 不支持的字段</td><td>这条线路的参数写法与当前协议不匹配</td><td>换一个预设，或把协议改成「自定义映射」按对方文档改高级里的 JSON</td></tr>
+      <tr><td><code>429</code> / 限流</td><td>并发太多或账户余额不足</td><td>等一会儿再点，或换一条线路；一次别超过 2–3 条</td></tr>
+      <tr><td>进度长时间不动</td><td>上游排队；视频本来就是异步任务</td><td>30 秒–几分钟正常；超过 15 分钟建议换线路，关掉页面进度不丢</td></tr>
+      <tr><td>双击无反应</td><td>没解压、端口占用、或目录不可写</td><td>解压到桌面或 D 盘再双击；程序会自动顺延端口；日志见第 10 节</td></tr>
+    </table>
+
+    <h3>点了生成，提示「还没有可用的接口」</h3>
+    <p>去 <b>设置 → 模型</b> 确认对应分类里有一条填了 Key 的线路，并且标着「默认」。刚配完可以点「重新读取」。</p>
+
+    <h3>测试连接失败：401 / 403</h3>
+    <p>Key 不对、过期，或没有该模型的权限。部分中转站需要先在后台「开通分组」，否则 Key 有效但模型不可用。</p>
+
+    <h3>报「不支持的字段：xxx」/ 400</h3>
+    <p>这条线路的参数写法与画布默认不一致。把接口类型换成对应的那一种（例如中转站换成「自定义」并在高级里调整），
+      或在报错信息里看是哪个字段被拒。发一张最短的测试图就能定位，不会产生大额费用。</p>
+
+    <h3>视频一直卡在「正在生成」</h3>
+    <p>视频任务通常 30 秒到几分钟。如果超过 15 分钟仍无进展，多半是上游排队或该任务已失败。
+      可以到服务商后台看任务状态；画布这边关掉重开，会重新查询一次。</p>
+
+    <h3>节点上出现视频但黑屏 / 无法播放</h3>
+    <p>通常是下载地址需要鉴权或已过期。重新点一次生成，或到服务商后台下载。也可能是播放器缺少解码器，换 Edge / Chrome 打开即可。</p>
+
+    <h3>生成出来没有声音</h3>
+    <p>先确认这条模型本身是否支持音频；支持的话，检查服务商是否默认关闭了配音。免费版不会主动关闭声音。</p>
+
+    <h3>能不能同时跑很多条？</h3>
+    <p>画布会并行提交，但同时跑太多容易被服务商限流（429）。建议一次 2–3 条。</p>
+
+    <h3>窗口关了，任务还在跑吗？</h3>
+    <p>关闭窗口会退出程序，未完成的任务会停在服务商那边。重新打开后进入原画板，画布会重新查询这些任务并把结果贴回来。</p>
+  </section>
+
+  <!-- 11 -->
+  <section id="scope">
+    <h2><span class="no">12</span>免费版包含与不包含</h2>
+    <div class="h2line"></div>
+    <p><b>包含：</b>无限画布、文本 / 图片 / 视频节点、参考图与首帧、素材库、多画板、自动保存、导入导出、
+      连线与整理、深浅色主题、提示词优化（本地规则，不花钱）。</p>
+    <p><b>本免费版不包含：</b>剧本一键成片、视频复刻、AI 助手面板、外部智能体派单、跑片队列与成片质检。
+      这些入口不会出现在界面里，相关接口也已关闭，不影响画布本身的出图与出片。</p>
+    <div class="box tip">
+      <b>免费版没有任何内置额度，也不需要登录。</b>你花的每一分钱都是直接付给你自己的模型服务商，
+      画布不在中间加价，也拿不到你的 Key。
+    </div>
+  </section>
+
+  <footer>
+    酷联画布免费版 · 使用说明 v1.1 · 本说明随程序一起分发，可自由转载给使用者。<br>
+    程序按现状提供；模型接口由第三方服务商提供，其可用性、计费与内容合规由服务商负责。
+  </footer>
+</div>
+</body>
+</html>

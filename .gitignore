@@ -1,0 +1,25 @@
+# ---- 运行时数据：含 API Key，绝对不要提交 ----
+src/data/
+**/data/
+**/media/
+**/profiles*/
+
+# ---- 构建产物：成品走 Releases，不进仓库 ----
+dist/
+build/
+out/
+pkg/酷联画布免费版/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# ---- 测试、临时、日志 ----
+test/
+tmp/
+*.log
+*.zip
+
+# 授权模块不随免费版分发（server.py 用 try/except 引入）
+src/accounts.py
