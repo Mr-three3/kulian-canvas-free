@@ -137,7 +137,7 @@ pyinstaller --noconfirm --clean free.spec
 
 ### ☕ [点这里请我喝杯咖啡 →](https://afdian.com/a/kuliancanvas)
 
-收到的钱主要用来自己烧：测试一次出图、出片就要花 token，几个模型平台的会员也是按月扣的。剩下的补贴点时间，让我能多花些周末在上面。
+比打赏更实在的支持：点个 ⭐ Star，以及把跑坏的那几张图、那几帧视频发给我——这比什么都管用。
 
 ## 许可
 
