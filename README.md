@@ -137,8 +137,6 @@ pyinstaller --noconfirm --clean free.spec
 
 ### ☕ [点这里请我喝杯咖啡 →](https://afdian.com/a/kuliancanvas)
 
-5 元起，纯打赏，**不解锁任何功能**。就是「这东西有用，我想让它继续更新」的意思。
-
 收到的钱用在两处：代码签名证书这类硬开销，以及让我能多花些时间泡在上面。
 
 ## 许可
